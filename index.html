@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>94年次後役男 - 兵役折抵計算器</title>
+    <!-- 使用 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 塊狀化數位迷彩背景設計 */
+            background-color: #4b5332;
+            background-image: 
+                /* 米白色像素塊 */
+                linear-gradient(90deg, rgba(230, 235, 215, 0.15) 10%, transparent 10%),
+                linear-gradient(rgba(230, 235, 215, 0.15) 10%, transparent 10%),
+                /* 深色像素塊 */
+                linear-gradient(90deg, #131a11 15%, transparent 15%),
+                linear-gradient(#131a11 15%, transparent 15%),
+                /* 橄欖綠像素塊 */
+                linear-gradient(90deg, #3a4734 20%, transparent 20%),
+                linear-gradient(#3a4734 20%, transparent 20%),
+                /* 深綠色像素塊 */
+                linear-gradient(90deg, #2d3316 25%, transparent 25%),
+                linear-gradient(#2d3316 25%, transparent 25%);
+            background-size: 15px 15px, 15px 15px, 30px 30px, 30px 30px, 50px 50px, 50px 50px, 70px 70px, 70px 70px;
+            background-position: 0 0, 4px 4px, 10px 10px, 18px 18px, 25px 25px, 32px 32px, 40px 40px, 48px 48px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .stencil-text {
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .military-border {
+            border: 4px solid #1a2418;
+            position: relative;
+            z-index: 10;
+        }
+
+        .military-border::after {
+            content: "";
+            position: absolute;
+            top: 2px; left: 2px; right: 2px; bottom: 2px;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        /* 自定義下拉選單樣式 */
+        select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a9b3a0' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.2em 1.2em;
+            padding-right: 2.5rem;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="bg-[#2d3828] w-full max-w-md rounded-lg military-border shadow-2xl overflow-hidden">
+        <!-- 標題欄 -->
+        <div class="bg-[#1a2418] p-6 text-center border-b border-[#4b5d44] relative">
+            <div class="absolute top-2 left-2 w-2 h-2 bg-[#4b5d44] rounded-full shadow-inner"></div>
+            <div class="absolute top-2 right-2 w-2 h-2 bg-[#4b5d44] rounded-full shadow-inner"></div>
+            <h1 class="text-3xl font-black text-[#a9b3a0] stencil-text italic drop-shadow">役期折抵試算</h1>
+            <p class="text-[#6d7a65] text-xs mt-1 tracking-widest font-bold">MILITARY REDUCTION SYSTEM / 94+</p>
+        </div>
+
+        <div class="p-6 space-y-5">
+            <!-- 高中職學期 -->
+            <div>
+                <label class="block text-[#a9b3a0] text-sm font-bold mb-1.5 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12V12a4 4 0 004 4 1 1 0 100-2 2 2 0 01-2-2v-1.13l2.857 1.225a3 3 0 002.286 0L15 11.12V9.397l-1.606.688a1 1 0 00-.788 1.838l1.606-.688V12.92a2 2 0 01-1.071 1.772l-2.73 1.17a1 1 0 00.788 1.838l2.73-1.17A4 4 0 0017 12.92v-2.83l.69-.295a1 1 0 000-1.84l-7-3a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84l.69.295z"/></svg>
+                    高中職全民國防教育(實際合格學期)
+                </label>
+                <select id="hs_semesters" onchange="calculate()" class="block w-full bg-[#1a2418] border border-[#4b5d44] text-[#d1d7cc] text-base rounded p-2.5 appearance-none cursor-pointer focus:border-[#a9b3a0] outline-none shadow-inner transition-colors duration-200">
+                    <option value="18">1 學期 (18 小時)</option>
+                    <option value="36" selected>2 學期 (36 小時)</option>
+                    <option value="54">3 學期 (54 小時)</option>
+                    <option value="72">4 學期 (72 小時)</option>
+                    <option value="90">5 學期 (90 小時)</option>
+                    <option value="108">6 學期 (108 小時)</option>
+                </select>
+            </div>
+
+            <!-- 打靶 -->
+            <div>
+                <label class="block text-[#a9b3a0] text-sm font-bold mb-1.5 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+                    實彈射擊演練 (打靶)
+                </label>
+                <select id="shooting" onchange="calculate()" class="block w-full bg-[#1a2418] border border-[#4b5d44] text-[#d1d7cc] text-base rounded p-2.5 appearance-none cursor-pointer focus:border-[#a9b3a0] outline-none shadow-inner transition-colors duration-200">
+                    <option value="8" selected>有 (採計 8 小時 / 1 天)</option>
+                    <option value="0">無 (不採計)</option>
+                </select>
+            </div>
+
+            <!-- 防衛動員 -->
+            <div>
+                <label class="block text-[#a9b3a0] text-sm font-bold mb-1.5 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    防衛動員 (實際就讀學期)
+                </label>
+                <select id="mobilization" onchange="calculate()" class="block w-full bg-[#1a2418] border border-[#4b5d44] text-[#d1d7cc] text-base rounded p-2.5 appearance-none cursor-pointer focus:border-[#a9b3a0] outline-none shadow-inner transition-colors duration-200">
+                    <option value="2">1 學期 (2 小時)</option>
+                    <option value="4">2 學期 (4 小時)</option>
+                    <option value="6">3 學期 (6 小時)</option>
+                    <option value="8">4 學期 (8 小時)</option>
+                    <option value="10">5 學期 (10 小時)</option>
+                    <option value="12" selected>6 學期 (12 小時)</option>
+                </select>
+            </div>
+
+            <!-- 結果區 -->
+            <div class="bg-[#1a2418] rounded border-l-4 border-yellow-600 p-4 relative overflow-hidden shadow-inner">
+                <div class="flex justify-between items-end">
+                    <div class="text-left">
+                        <p class="text-[#6d7a65] text-[10px] font-bold tracking-tighter uppercase">Total Accumulated</p>
+                        <p class="text-[#a9b3a0] text-lg font-black"><span id="totalHours">0</span> <span class="text-xs">HRS</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-yellow-600 text-[10px] font-bold tracking-widest uppercase">Reduction Days</p>
+                        <p class="text-4xl font-black text-yellow-500 italic"><span id="finalDays">0</span> <span class="text-base not-italic ml-1">天</span></p>
+                    </div>
+                </div>
+                
+                <div id="detail" class="mt-3 text-[10px] text-[#5a6b52] font-mono border-t border-[#2f3a2a] pt-2">
+                    CALCULATING...
+                </div>
+            </div>
+
+            <!-- 祝福語與製作人資訊 -->
+            <div class="text-center space-y-2 py-2">
+                <p class="text-yellow-600 font-black text-xl italic tracking-tight drop-shadow-sm">「祝福軍旅生活豐富，順心如意」</p>
+                <!-- 蔡坤龍教官製作 -->
+                <p class="text-white text-[11px] font-bold italic tracking-widest">
+                    蔡坤龍教官製作
+                </p>
+            </div>
+        </div>
+        
+        <!-- 底部飾條 -->
+        <div class="flex justify-between px-6 pb-4 opacity-20">
+            <div class="flex gap-1">
+                <div class="w-1 h-4 bg-[#a9b3a0]"></div>
+                <div class="w-3 h-4 bg-[#a9b3a0]"></div>
+                <div class="w-1 h-4 bg-[#a9b3a0]"></div>
+                <div class="w-2 h-4 bg-[#a9b3a0]"></div>
+            </div>
+            <span class="text-[#a9b3a0] text-[8px] font-mono tracking-widest uppercase">Digital-Camo-Edition-94</span>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const hsHours = parseInt(document.getElementById('hs_semesters').value);
+            const shootHours = parseInt(document.getElementById('shooting').value);
+            const mobHours = parseInt(document.getElementById('mobilization').value);
+            
+            // 總累積時數
+            const totalHours = hsHours + shootHours + mobHours;
+            
+            // 折抵天數 (每 8 小時折算 1 天)
+            // 依據一般審核邏輯，採無條件捨去
+            const calcDays = Math.floor(totalHours / 8);
+            
+            // 高中職上限 7 天
+            const finalDays = Math.min(calcDays, 7);
+            
+            // 更新 UI
+            document.getElementById('totalHours').innerText = totalHours;
+            document.getElementById('finalDays').innerText = finalDays;
+            
+            let detailText = `HST: ${hsHours}h | SHT: ${shootHours}h | MOB: ${mobHours}h = SUM: ${totalHours}h`;
+            
+            if (calcDays > 7) {
+                detailText += `<br><span class="text-red-800 font-bold">(!) 已達折抵上限 7 天</span>`;
+            } else {
+                detailText += `<br>依規定 8 小時折算 1 天`;
+            }
+            
+            document.getElementById('detail').innerHTML = detailText;
+        }
+
+        // 頁面載入時先執行一次
+        window.onload = calculate;
+    </script>
+</body>
+</html>
